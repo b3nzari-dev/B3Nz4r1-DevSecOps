@@ -44,6 +44,10 @@ Material in this repository should be practical, attributable where relevant,
 reproducible, and reviewed before publication. No private client data,
 credentials, or unauthorized target information belongs here.
 
+## License
+
+This repository is licensed under the [MIT License](LICENSE).
+
 ---
 
 **Status:** Foundation in progress.
