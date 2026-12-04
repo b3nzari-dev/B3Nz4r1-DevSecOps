@@ -27,6 +27,7 @@ DevSecOps practices, and responsible security research.
 | [docs/project-management](docs/project-management/) | Management methods, planning, governance, and delivery |
 | [docs/devsecops](docs/devsecops/) | Secure engineering and DevSecOps guidance |
 | [docs/cybersecurity](docs/cybersecurity/) | Security research notes and defensive practices |
+| [docs/templates](docs/templates/) | Reusable project, assessment, and lab documentation templates |
 | [labs](labs/) | Controlled learning and testing environments |
 | [tools](tools/) | Small utilities and automation |
 
