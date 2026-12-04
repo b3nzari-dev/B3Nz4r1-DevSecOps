@@ -1,4 +1,4 @@
-# B3Nz4r1-DevSecOps
+# B3Nz4R1-DevSecOps
 
 ### Project Management | Cybersecurity Engineering | Security Research
 
@@ -51,4 +51,4 @@ This repository is licensed under the [MIT License](LICENSE).
 
 ---
 
-**Status:** Foundation in progress.
+**Status:** Documentation foundation established; content is expanded and reviewed incrementally.
