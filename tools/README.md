@@ -24,11 +24,15 @@ The scanner is not a replacement for dedicated secret scanning. It does not
 inspect Git history, binary files, archives, ignored-file rules, or all
 credential formats. Review every finding manually.
 
-### Python dependency inventory
+### Python and Node.js dependency inventory
 
-`dependency_inventory.py` creates a local, read-only inventory from
-`requirements*.txt` and PEP 621 dependency fields in `pyproject.toml`.
-It uses only the Python standard library and does not install packages or
+`dependency_inventory.py` creates a local, read-only inventory from:
+
+- Python `requirements*.txt` and PEP 621 dependency fields in `pyproject.toml`.
+- Node.js dependency groups in `package.json`.
+- npm locked package entries in `package-lock.json` lockfile versions 2 and 3.
+
+It uses only the Python standard library. It does not install packages or
 access the network.
 
 ```bash
@@ -36,10 +40,22 @@ python3 tools/dependency_inventory.py .
 python3 tools/dependency_inventory.py . --format json
 ```
 
-The inventory records declared package names, version constraints, environment
-markers, source paths, and groups. It is not a vulnerability scan or complete
-SBOM; it does not resolve transitive dependencies or follow include/editable
-requirements directives. Review warnings and unsupported syntax manually.
+Declared dependencies and locked npm packages are reported separately.
+Records include ecosystem, package name, declared constraint or locked
+version, source path, and group. npm lockfile entries include transitive
+packages where represented in the supported `packages` map.
+
+This is an inventory, not a vulnerability scan or complete Software Bill
+of Materials. It does not resolve Python transitive dependencies, inspect
+installed environments, follow requirements include/editable directives,
+support npm lockfile versions other than 2 and 3, or query package registries
+and vulnerability databases.
+
+Workspace/link entries are not resolved. npm alias declarations are retained
+as declared; when lockfile metadata identifies a different package name, that
+lockfile name is used and a warning is emitted. Package names inferred from
+lockfile paths are not a complete alias or workspace resolver. Review warnings
+and limitations before relying on the output.
 
 ## Contribution requirements
 

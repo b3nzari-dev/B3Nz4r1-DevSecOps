@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a read-only inventory from common Python dependency declarations."""
+"""Build a read-only inventory from common Python and Node.js manifests."""
 
 from __future__ import annotations
 
@@ -25,11 +25,13 @@ class Dependency:
     marker: str
     source: str
     group: str
+    ecosystem: str = "python"
 
 
 @dataclass
 class Inventory:
     dependencies: list[Dependency]
+    locked_dependencies: list[Dependency]
     warnings: list[str]
 
 
@@ -57,6 +59,7 @@ def parse_requirement(value: str, source: str, group: str) -> Dependency | None:
         marker=marker,
         source=source,
         group=group,
+        ecosystem="python",
     )
 
 
@@ -106,10 +109,35 @@ def read_pyproject(path: Path, root: Path, warnings: list[str]) -> list[Dependen
         return []
 
     project = data.get("project", {})
+    if not isinstance(project, dict):
+        warnings.append(f"{relative}: expected project to be a TOML table")
+        return []
+
     declarations: list[tuple[str, object]] = []
-    declarations.extend(("project.dependencies", item) for item in project.get("dependencies", []))
-    for group, items in sorted(project.get("optional-dependencies", {}).items()):
-        declarations.extend((f"optional-dependencies.{group}", item) for item in items)
+
+    base_dependencies = project.get("dependencies", [])
+    if isinstance(base_dependencies, list):
+        declarations.extend(
+            ("project.dependencies", item) for item in base_dependencies
+        )
+    else:
+        warnings.append(f"{relative}: project.dependencies must be an array")
+
+    optional_dependencies = project.get("optional-dependencies", {})
+    if isinstance(optional_dependencies, dict):
+        for group, items in sorted(optional_dependencies.items()):
+            if not isinstance(items, list):
+                warnings.append(
+                    f"{relative}: optional-dependencies.{group} must be an array"
+                )
+                continue
+            declarations.extend(
+                (f"optional-dependencies.{group}", item) for item in items
+            )
+    else:
+        warnings.append(
+            f"{relative}: project.optional-dependencies must be a table"
+        )
 
     dependencies = []
     for group, value in declarations:
@@ -120,39 +148,252 @@ def read_pyproject(path: Path, root: Path, warnings: list[str]) -> list[Dependen
         if dependency:
             dependencies.append(dependency)
         else:
-            warnings.append(f"{relative}: ignored unsupported dependency declaration in {group}")
+            warnings.append(
+                f"{relative}: ignored unsupported dependency declaration in {group}"
+            )
     return dependencies
+
+
+def read_package_json(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
+    relative = path.relative_to(root).as_posix()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        warnings.append(f"{relative}: could not parse JSON ({type(exc).__name__})")
+        return []
+    if not isinstance(data, dict):
+        warnings.append(f"{relative}: expected a JSON object")
+        return []
+
+    dependencies: list[Dependency] = []
+    groups = (
+        ("dependencies", "dependencies"),
+        ("devDependencies", "devDependencies"),
+        ("optionalDependencies", "optionalDependencies"),
+        ("peerDependencies", "peerDependencies"),
+    )
+    for field, group in groups:
+        values = data.get(field, {})
+        if not isinstance(values, dict):
+            warnings.append(f"{relative}: ignored non-object {field}")
+            continue
+        for name, requirement in sorted(values.items()):
+            if not isinstance(name, str) or not isinstance(requirement, str):
+                warnings.append(f"{relative}: ignored invalid dependency entry in {field}")
+                continue
+            if requirement.strip().lower().startswith("npm:"):
+                warnings.append(
+                    f"{relative}: npm alias declaration for {name!r} is retained as declared; "
+                    "target package identity is not resolved"
+                )
+            dependencies.append(Dependency(
+                name=name,
+                requirement=requirement,
+                marker="",
+                source=relative,
+                group=group,
+                ecosystem="node",
+            ))
+    return dependencies
+
+
+def package_name_from_lock_key(key: str) -> str | None:
+    """Extract and validate the final npm package in a lockfile path."""
+    marker = "node_modules/"
+    if not isinstance(key, str) or not key.startswith(marker):
+        return None
+
+    segments = key.split("/")
+    if any(segment in {"", ".", ".."} for segment in segments):
+        return None
+
+    def valid_name_part(value: str) -> bool:
+        allowed = "abcdefghijklmnopqrstuvwxyz0123456789._-"
+        return (
+            bool(value)
+            and value[0] in "abcdefghijklmnopqrstuvwxyz0123456789"
+            and all(character in allowed for character in value)
+        )
+
+    index = 0
+    final_name = None
+
+    while index < len(segments):
+        if segments[index] != "node_modules":
+            return None
+        index += 1
+
+        if index >= len(segments):
+            return None
+
+        if segments[index].startswith("@"):
+            scope = segments[index][1:]
+            if not valid_name_part(scope):
+                return None
+            index += 1
+
+            if index >= len(segments):
+                return None
+
+            package = segments[index]
+            if not valid_name_part(package):
+                return None
+
+            final_name = f"@{scope}/{package}"
+            index += 1
+        else:
+            package = segments[index]
+            if not valid_name_part(package):
+                return None
+
+            final_name = package
+            index += 1
+
+        if len(final_name) > 214:
+            return None
+
+        if index < len(segments) and segments[index] != "node_modules":
+            return None
+
+    return final_name
+
+
+def read_package_lock(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
+    relative = path.relative_to(root).as_posix()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        warnings.append(f"{relative}: could not parse JSON ({type(exc).__name__})")
+        return []
+    if not isinstance(data, dict):
+        warnings.append(f"{relative}: expected a JSON object")
+        return []
+
+    lock_version = data.get("lockfileVersion")
+    # bool is an int subclass in Python; require a genuine JSON integer.
+    if type(lock_version) is not int or lock_version not in (2, 3):
+        warnings.append(
+            f"{relative}: unsupported or missing npm lockfileVersion {lock_version!r}; supported versions are 2 and 3"
+        )
+        return []
+
+    packages = data.get("packages")
+    if not isinstance(packages, dict):
+        warnings.append(f"{relative}: npm lockfile has no supported 'packages' map")
+        return []
+
+    locked: list[Dependency] = []
+    entries = []
+    for key, metadata in packages.items():
+        if not isinstance(key, str):
+            warnings.append(f"{relative}: ignored package entry with a non-string path")
+            continue
+        entries.append((key, metadata))
+
+    for key, metadata in sorted(entries, key=lambda entry: entry[0]):
+        if not key:
+            continue  # root project metadata, not an installed package
+        if not isinstance(metadata, dict):
+            warnings.append(f"{relative}: ignored invalid package metadata for {key!r}")
+            continue
+        name = package_name_from_lock_key(key)
+        if not name:
+            warnings.append(f"{relative}: ignored unsupported package path {key!r}")
+            continue
+        if metadata.get("link") is True:
+            target = metadata.get("resolved")
+            detail = f" (target {target!r})" if isinstance(target, str) else ""
+            warnings.append(
+                f"{relative}: workspace/link entry not resolved as a package: {key}{detail}"
+            )
+            continue
+        actual_name = metadata.get("name")
+        if actual_name is not None:
+            if not isinstance(actual_name, str) or not actual_name.strip():
+                warnings.append(f"{relative}: invalid package name metadata for {key!r}")
+                continue
+            if (
+                package_name_from_lock_key(f"node_modules/{actual_name}")
+                != actual_name
+            ):
+                warnings.append(
+                    f"{relative}: invalid package name metadata for {key!r}"
+                )
+                continue
+            if actual_name != name:
+                warnings.append(
+                    f"{relative}: package path {key!r} maps to {actual_name!r}; "
+                    "possible npm alias, using lockfile package name"
+                )
+                name = actual_name
+        version = metadata.get("version")
+        if not isinstance(version, str) or not version.strip():
+            warnings.append(f"{relative}: package entry has no valid version: {key}")
+            continue
+        groups = []
+        if metadata.get("dev") is True:
+            groups.append("dev")
+        if metadata.get("optional") is True:
+            groups.append("optional")
+        if metadata.get("devOptional") is True:
+            groups.append("devOptional")
+        group = ",".join(groups) if groups else "locked"
+        locked.append(Dependency(
+            name=name,
+            requirement=version,
+            marker="",
+            source=relative,
+            group=group,
+            ecosystem="node",
+        ))
+    return locked
 
 
 def build_inventory(root: Path) -> Inventory:
     root = root.resolve()
     dependencies: list[Dependency] = []
+    locked_dependencies: list[Dependency] = []
     warnings: list[str] = []
     candidates = sorted(
         path for path in root.rglob("*")
         if path.is_file()
         and not any(part in SKIP_DIRS for part in path.relative_to(root).parts)
-        and (path.name == "pyproject.toml" or (
-            path.name.startswith("requirements") and path.suffix.lower() == ".txt"
-        ))
+        and (
+            path.name == "pyproject.toml"
+            or path.name in {"package.json", "package-lock.json"}
+            or (path.name.startswith("requirements") and path.suffix.lower() == ".txt")
+        )
     )
 
     for path in candidates:
         if path.name == "pyproject.toml":
             dependencies.extend(read_pyproject(path, root, warnings))
+        elif path.name == "package.json":
+            dependencies.extend(read_package_json(path, root, warnings))
+        elif path.name == "package-lock.json":
+            locked_dependencies.extend(read_package_lock(path, root, warnings))
         else:
             dependencies.extend(read_requirements(path, root, warnings))
 
-    dependencies.sort(key=lambda item: (
-        item.source.casefold(), item.group.casefold(), item.name.casefold(),
-        item.requirement, item.marker,
-    ))
-    return Inventory(dependencies=dependencies, warnings=warnings)
+    sort_key = lambda item: (
+        item.ecosystem.casefold(), item.source.casefold(), item.group.casefold(),
+        item.name.casefold(), item.requirement, item.marker,
+    )
+    dependencies.sort(key=sort_key)
+    locked_dependencies.sort(key=sort_key)
+    return Inventory(
+        dependencies=dependencies,
+        locked_dependencies=locked_dependencies,
+        warnings=warnings,
+    )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Inventory Python dependencies from requirements*.txt and PEP 621 pyproject.toml files."
+        description=(
+            "Inventory Python declarations and Node.js package.json declarations "
+            "plus npm package-lock.json packages."
+        )
     )
     parser.add_argument("path", nargs="?", type=Path, default=Path.cwd(),
                         help="project directory (default: current directory)")
@@ -164,28 +405,45 @@ def main() -> int:
         parser.error("path must be an existing directory")
 
     inventory = build_inventory(args.path)
+    limitations = [
+        "This is an inventory, not a vulnerability scan or complete Software Bill of Materials.",
+        "Python transitive dependencies are not resolved.",
+        "Requirements includes and editable/local references are not followed.",
+        "Python support is limited to requirements*.txt and PEP 621 project dependency fields in pyproject.toml.",
+        "Node.js declarations are read from package.json; npm lock support is limited to package-lock.json lockfileVersion 2 and 3.",
+        "npm lockfile package entries are listed separately from package.json declarations; aliases, workspace links, and unsupported lockfile structures may require manual review.",
+        "No package registry, network, installed environment, or vulnerability database is queried.",
+    ]
     if args.format == "json":
         print(json.dumps({
             "dependencies": [asdict(item) for item in inventory.dependencies],
+            "locked_dependencies": [asdict(item) for item in inventory.locked_dependencies],
             "warnings": inventory.warnings,
-            "limitations": [
-                "This is a declaration inventory, not a vulnerability scan or complete SBOM.",
-                "Transitive dependencies are not resolved.",
-                "Requirements includes and editable/local references are not followed.",
-                "Only requirements*.txt and PEP 621 project dependencies in pyproject.toml are read.",
-            ],
+            "limitations": limitations,
         }, indent=2))
     else:
         if inventory.dependencies:
+            print("Declared dependencies:")
             for item in inventory.dependencies:
                 spec = item.requirement or "(no version constraint)"
                 marker = f"; {item.marker}" if item.marker else ""
-                print(f"{item.name} {spec}{marker} [{item.source} :: {item.group}]")
+                print(
+                    f"{item.ecosystem}: {item.name} {spec}{marker} "
+                    f"[{item.source} :: {item.group}]"
+                )
         else:
-            print("No supported Python dependency declarations found.")
+            print("No supported declared dependency manifests found.")
+        if inventory.locked_dependencies:
+            print("Locked npm packages:")
+            for item in inventory.locked_dependencies:
+                print(
+                    f"{item.name} {item.requirement} "
+                    f"[{item.source} :: {item.group}]"
+                )
         for warning in inventory.warnings:
             print(f"Warning: {warning}", file=sys.stderr)
-        print(f"Inventory entries: {len(inventory.dependencies)}")
+        print(f"Declared entries: {len(inventory.dependencies)}")
+        print(f"Locked npm entries: {len(inventory.locked_dependencies)}")
 
     return 0
 
