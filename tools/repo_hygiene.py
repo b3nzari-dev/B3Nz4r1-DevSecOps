@@ -21,7 +21,7 @@ PATTERNS = (
     ("aws-access-key-id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b")),
     ("generic-secret-assignment", re.compile(
-        r"(?i)\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password|secret)\b"
+        r"(?i)\b(?:api[_-]?(?:key|token)|access[_-]?token|client[_-]?secret|password|secret)\b"
         r"\s*[:=]\s*['\"]?([A-Za-z0-9/+=_.-]{12,})"
     )),
 )
