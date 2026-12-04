@@ -37,7 +37,7 @@ def parse_requirement(value: str, source: str, group: str) -> Dependency | None:
     line = value.strip()
     if not line or line.startswith("#") or line.startswith("-"):
         return None
-    if re.match(r"(?i)^(?:https?|git\\+https?|ssh|file):", line) or line.startswith(("./", "../", "/")):
+    if re.match(r"(?i)^(?:https?|git\+https?|ssh|file):", line) or line.startswith(("./", "../", "/")):
         return None
 
     # Remove ordinary trailing comments without damaging URL fragments.

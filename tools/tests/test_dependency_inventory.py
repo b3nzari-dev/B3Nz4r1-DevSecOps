@@ -38,7 +38,10 @@ class DependencyInventoryTests(unittest.TestCase):
     def test_does_not_follow_requirement_includes_or_scan_venv(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "requirements.txt").write_text("-r nested.txt\n", encoding="utf-8")
+            (root / "requirements.txt").write_text(
+                "-r nested.txt\ngit+https://example.invalid/repo.git#egg=sample\n",
+                encoding="utf-8",
+            )
             (root / "nested.txt").write_text("included-package==1.0\n", encoding="utf-8")
             venv = root / ".venv"
             venv.mkdir()
