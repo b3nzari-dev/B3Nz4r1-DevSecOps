@@ -6,6 +6,9 @@ Controlled learning exercises and reproducible technical validation.
 
 - [Local repository secret-hygiene review](repository-secret-hygiene.md) —
   run a read-only heuristic scan against a local repository or disposable sample.
+- [Dependency and software supply-chain review](dependency-supply-chain-review.md) —
+  inventory declared Python dependencies and review supply-chain inputs without
+  installing packages or contacting external services.
 
 ## Lab record expectations
 

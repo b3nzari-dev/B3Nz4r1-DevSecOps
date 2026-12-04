@@ -24,6 +24,23 @@ The scanner is not a replacement for dedicated secret scanning. It does not
 inspect Git history, binary files, archives, ignored-file rules, or all
 credential formats. Review every finding manually.
 
+### Python dependency inventory
+
+`dependency_inventory.py` creates a local, read-only inventory from
+`requirements*.txt` and PEP 621 dependency fields in `pyproject.toml`.
+It uses only the Python standard library and does not install packages or
+access the network.
+
+```bash
+python3 tools/dependency_inventory.py .
+python3 tools/dependency_inventory.py . --format json
+```
+
+The inventory records declared package names, version constraints, environment
+markers, source paths, and groups. It is not a vulnerability scan or complete
+SBOM; it does not resolve transitive dependencies or follow include/editable
+requirements directives. Review warnings and unsupported syntax manually.
+
 ## Contribution requirements
 
 Each tool should include:
