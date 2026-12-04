@@ -1,9 +1,15 @@
 # Labs
 
-A place for controlled learning, experiments, and reproducible technical
-validation.
+Controlled learning exercises and reproducible technical validation.
 
-Lab records should document:
+## Available exercises
+
+- [Local repository secret-hygiene review](repository-secret-hygiene.md) —
+  run a read-only heuristic scan against a local repository or disposable sample.
+
+## Lab record expectations
+
+Each exercise should document:
 - Objective and learning question
 - Isolated environment and prerequisites
 - Authorization and scope, where testing is involved
