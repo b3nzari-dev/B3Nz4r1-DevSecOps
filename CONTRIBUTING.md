@@ -45,4 +45,4 @@ Only describe or demonstrate activity that is authorized. Do not submit instruct
 
 ## License
 
-By contributing, you agree that your contributions are provided under the repository's MIT License, subject to its terms. Preserve applicable third-party notices and attribution.
+By contributing, you agree that your contributions are provided under the GNU General Public License v3.0 or later (GPL-3.0-or-later), subject to its terms. Preserve applicable third-party notices and attribution.

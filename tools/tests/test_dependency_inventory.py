@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools.dependency_inventory import build_inventory
@@ -290,3 +291,48 @@ class DependencyInventoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+    def test_reports_optional_kitty_tools_when_available(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = {
+                "kitty": "/usr/bin/kitty",
+                "kitten": "/usr/bin/kitten",
+            }
+            with patch(
+                "tools.dependency_inventory.shutil.which",
+                side_effect=lambda name: paths.get(name),
+            ):
+                inventory = build_inventory(root)
+
+            actual = {
+                item.name: (item.available, item.path)
+                for item in inventory.optional_tools
+            }
+            self.assertEqual(actual, {
+                "kitty": (True, "/usr/bin/kitty"),
+                "kitten": (True, "/usr/bin/kitten"),
+            })
+            self.assertEqual(inventory.dependencies, [])
+
+
+    def test_reports_optional_kitty_tools_when_unavailable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch(
+                "tools.dependency_inventory.shutil.which",
+                return_value=None,
+            ):
+                inventory = build_inventory(root)
+
+            actual = {
+                item.name: (item.available, item.path)
+                for item in inventory.optional_tools
+            }
+            self.assertEqual(actual, {
+                "kitty": (False, None),
+                "kitten": (False, None),
+            })
+            self.assertEqual(inventory.dependencies, [])

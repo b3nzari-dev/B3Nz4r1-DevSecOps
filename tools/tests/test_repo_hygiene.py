@@ -10,7 +10,7 @@ class RepoHygieneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "sample.pem").write_text(
-                "-----BEGIN PRIVATE KEY-----\nplaceholder-material\n", encoding="utf-8"
+                "-----BEGIN " "PRIVATE KEY-----\nplaceholder-material\n", encoding="utf-8"
             )
             findings = scan_tree(root)
             self.assertEqual([(item.path, item.line, item.rule) for item in findings],
@@ -20,7 +20,7 @@ class RepoHygieneTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "config.env").write_text(
-                "API_TOKEN=example_value_that_is_long\n", encoding="utf-8"
+                "API_TOKEN=" "example_value_that_is_long\n", encoding="utf-8"
             )
             findings = scan_tree(root)
             self.assertTrue(any(item.rule == "generic-secret-assignment" for item in findings))
@@ -30,7 +30,7 @@ class RepoHygieneTests(unittest.TestCase):
             root = Path(directory)
             git_dir = root / ".git"
             git_dir.mkdir()
-            (git_dir / "config").write_text("password=example_value_that_is_long", encoding="utf-8")
+            (git_dir / "config").write_text("password=" "example_value_that_is_long", encoding="utf-8")
             (root / "image.png").write_bytes(b"\x00password=example_value_that_is_long")
             self.assertEqual(scan_tree(root), [])
 

@@ -8,6 +8,11 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+try:
+    from .safe_fs import iter_regular_files, read_bytes_beneath
+except ImportError:
+    from safe_fs import iter_regular_files, read_bytes_beneath
+
 MAX_FILE_BYTES = 1_048_576
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "dist", "build"}
 TEXT_SUFFIXES = {
@@ -36,13 +41,11 @@ class Finding:
 
 def scan_file(path: Path, root: Path) -> list[Finding]:
     try:
-        if path.stat().st_size > MAX_FILE_BYTES:
-            return []
-        data = path.read_bytes()
+        data = read_bytes_beneath(root, path, MAX_FILE_BYTES)
         if b"\x00" in data:
             return []
         content = data.decode("utf-8")
-    except (OSError, UnicodeError):
+    except (OSError, UnicodeError, ValueError):
         return []
 
     findings: list[Finding] = []
@@ -56,8 +59,8 @@ def scan_file(path: Path, root: Path) -> list[Finding]:
 def scan_tree(root: Path) -> list[Finding]:
     root = root.resolve()
     findings: list[Finding] = []
-    for path in sorted(root.rglob("*")):
-        if not path.is_file() or any(part in SKIP_DIRS for part in path.relative_to(root).parts):
+    for path in sorted(iter_regular_files(root)):
+        if any(part in SKIP_DIRS for part in path.relative_to(root).parts):
             continue
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in {".env", ".env.example"}:
             continue
@@ -81,7 +84,7 @@ def main() -> int:
         print(f"Review required: {len(findings)} potential finding(s).")
         return 1
     print("No configured secret patterns detected.")
-    print("This is a heuristic check, not proof that the repository is secret-free.")
+    print("Assessment method: Static heuristic analysis.")
     return 0
 
 

@@ -34,3 +34,18 @@ build/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local recovery material and historical working copies
+backups/
+*.backup*
+*.before-*
+*.original-*
+*.pre-*
+
+# Local export bundles
+*.zip
+*.tar.gz
+
+# Historical root-level logo exports
+/hof-dst-logo.ans
+/hof-dst-logo.ans.sha256

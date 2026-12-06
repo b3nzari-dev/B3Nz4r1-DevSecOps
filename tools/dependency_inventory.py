@@ -6,10 +6,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import sys
 import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+try:
+    from .safe_fs import iter_regular_files, read_text_beneath
+except ImportError:
+    from safe_fs import iter_regular_files, read_text_beneath
 
 SKIP_DIRS = {
     ".git", ".venv", "venv", "node_modules", "__pycache__",
@@ -28,11 +34,38 @@ class Dependency:
     ecosystem: str = "python"
 
 
+@dataclass(frozen=True)
+class OptionalTool:
+    name: str
+    purpose: str
+    available: bool
+    path: str | None
+
+
 @dataclass
 class Inventory:
     dependencies: list[Dependency]
     locked_dependencies: list[Dependency]
     warnings: list[str]
+    optional_tools: list[OptionalTool]
+
+
+def detect_optional_tools() -> list[OptionalTool]:
+    """Report optional terminal integration commands available on PATH."""
+    tools = (
+        ("kitty", "Terminal window and visual runtime"),
+        ("kitten", "Kitty image display utility"),
+    )
+    detected = []
+    for name, purpose in tools:
+        path = shutil.which(name)
+        detected.append(OptionalTool(
+            name=name,
+            purpose=purpose,
+            available=path is not None,
+            path=path,
+        ))
+    return detected
 
 
 def parse_requirement(value: str, source: str, group: str) -> Dependency | None:
@@ -80,7 +113,7 @@ def logical_lines(content: str):
 
 def read_requirements(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
     try:
-        content = path.read_text(encoding="utf-8")
+        content = read_text_beneath(root, path)
     except (OSError, UnicodeError) as exc:
         warnings.append(f"{path.relative_to(root)}: could not read file ({type(exc).__name__})")
         return []
@@ -103,7 +136,7 @@ def read_requirements(path: Path, root: Path, warnings: list[str]) -> list[Depen
 def read_pyproject(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
     relative = path.relative_to(root).as_posix()
     try:
-        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        data = tomllib.loads(read_text_beneath(root, path))
     except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
         warnings.append(f"{relative}: could not parse TOML ({type(exc).__name__})")
         return []
@@ -157,7 +190,7 @@ def read_pyproject(path: Path, root: Path, warnings: list[str]) -> list[Dependen
 def read_package_json(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
     relative = path.relative_to(root).as_posix()
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(read_text_beneath(root, path))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         warnings.append(f"{relative}: could not parse JSON ({type(exc).__name__})")
         return []
@@ -261,7 +294,7 @@ def package_name_from_lock_key(key: str) -> str | None:
 def read_package_lock(path: Path, root: Path, warnings: list[str]) -> list[Dependency]:
     relative = path.relative_to(root).as_posix()
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(read_text_beneath(root, path))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         warnings.append(f"{relative}: could not parse JSON ({type(exc).__name__})")
         return []
@@ -355,9 +388,8 @@ def build_inventory(root: Path) -> Inventory:
     locked_dependencies: list[Dependency] = []
     warnings: list[str] = []
     candidates = sorted(
-        path for path in root.rglob("*")
-        if path.is_file()
-        and not any(part in SKIP_DIRS for part in path.relative_to(root).parts)
+        path for path in iter_regular_files(root)
+        if not any(part in SKIP_DIRS for part in path.relative_to(root).parts)
         and (
             path.name == "pyproject.toml"
             or path.name in {"package.json", "package-lock.json"}
@@ -385,6 +417,7 @@ def build_inventory(root: Path) -> Inventory:
         dependencies=dependencies,
         locked_dependencies=locked_dependencies,
         warnings=warnings,
+        optional_tools=detect_optional_tools(),
     )
 
 
@@ -406,19 +439,21 @@ def main() -> int:
 
     inventory = build_inventory(args.path)
     limitations = [
-        "This is an inventory, not a vulnerability scan or complete Software Bill of Materials.",
+        "This inventory is not a vulnerability scan and does not generate a complete Software Bill of Materials (SBOM).",
         "Python transitive dependencies are not resolved.",
         "Requirements includes and editable/local references are not followed.",
         "Python support is limited to requirements*.txt and PEP 621 project dependency fields in pyproject.toml.",
         "Node.js declarations are read from package.json; npm lock support is limited to package-lock.json lockfileVersion 2 and 3.",
         "npm lockfile package entries are listed separately from package.json declarations; aliases, workspace links, and unsupported lockfile structures may require manual review.",
         "No package registry, network, installed environment, or vulnerability database is queried.",
+        "Optional terminal integration detection checks command availability on PATH only; it does not validate versions, functionality, or configuration.",
     ]
     if args.format == "json":
         print(json.dumps({
             "dependencies": [asdict(item) for item in inventory.dependencies],
             "locked_dependencies": [asdict(item) for item in inventory.locked_dependencies],
             "warnings": inventory.warnings,
+            "optional_tools": [asdict(item) for item in inventory.optional_tools],
             "limitations": limitations,
         }, indent=2))
     else:
@@ -440,6 +475,15 @@ def main() -> int:
                     f"{item.name} {item.requirement} "
                     f"[{item.source} :: {item.group}]"
                 )
+        print("Optional terminal integration:")
+        for item in inventory.optional_tools:
+            status = (
+                f"available ({item.path})"
+                if item.available and item.path
+                else "not found"
+            )
+            print(f"{item.name}: {status} — {item.purpose}")
+
         for warning in inventory.warnings:
             print(f"Warning: {warning}", file=sys.stderr)
         print(f"Declared entries: {len(inventory.dependencies)}")

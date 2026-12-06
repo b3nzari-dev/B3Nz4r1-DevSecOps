@@ -17,7 +17,7 @@ does not contact remote systems.
 
 ## Prerequisites
 
-- Python 3.10 or newer
+- Python 3.11 or newer
 - A local clone of this repository
 
 ## Procedure
@@ -41,7 +41,7 @@ For a safe positive test, create a temporary sample outside the repository:
 
 ```bash
 sample_dir="$(mktemp -d)"
-printf '%s\n' 'API_TOKEN=placeholder_value_not_a_real_credential' > "$sample_dir/sample.env"
+printf '%s\n' 'API_TOKEN=placeholder' > "$sample_dir/sample.env"
 python3 tools/repo_hygiene.py "$sample_dir"
 rm -rf "$sample_dir"
 ```

@@ -1,7 +1,15 @@
 # Tools
 
+**HOF Developer Security Toolkit (DST)** is a developer security product
+by Hash Over Flow. These utilities form its open-source foundation.
+
 Small, maintainable utilities and automation for secure engineering and
 operational workflows.
+
+## Requirements
+
+- Python 3.11 or newer.
+- Python standard library only; no third-party packages are required.
 
 ## Available utilities
 
@@ -69,3 +77,20 @@ Each tool should include:
 
 Do not add tools that enable unauthorized access, destructive activity, or
 scope violations. Never commit secrets or sensitive operational data.
+
+### Infrastructure as Code (IaC) Security Analysis
+
+`container_audit.py` performs read-only static analysis of Dockerfiles,
+Containerfiles, Compose YAML, Podman Quadlet unit files, and Kubernetes YAML.
+It reports severity, rule ID, file, line, explanation, and remediation. It does
+not execute containers or contact registries or clusters.
+
+```bash
+python3 tools/container_audit.py .
+python3 tools/container_audit.py . --format json
+python3 -m pytest -q tools/tests/test_container_audit.py
+```
+
+PyYAML 6.x is required for YAML analysis. See
+`docs/container-kubernetes-security-audit.md` for supported rules, menu wiring,
+exit codes, usage, and limitations.

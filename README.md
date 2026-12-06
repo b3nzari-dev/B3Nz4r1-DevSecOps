@@ -5,6 +5,27 @@
 A professional workspace for project management, cybersecurity engineering,
 DevSecOps practices, and responsible security research.
 
+## HOF Product
+
+**HOF Developer Security Toolkit (DST)** is a developer security product
+within the Hash Over Flow ecosystem. Its open-source toolkit provides
+local repository hygiene checks, Python and Node.js dependency inventory,
+and automated testing and CI validation.
+The toolkit is under active local development and validation.
+
+The complete toolkit requires Python 3.11 or newer.
+
+## Dedication
+
+**Dedicated to Linus Torvalds**, in recognition of his contributions to
+open-source software, the Linux kernel, and Git.
+
+His work has helped shape the tools and collaborative practices that allow
+developers around the world to build, improve, and share software.
+
+This is an independent tribute. It does not imply endorsement, sponsorship,
+or affiliation by Linus Torvalds.
+
 ## Professional Focus
 
 - **Project management:** planning, coordination, delivery, risk management,
@@ -47,7 +68,7 @@ credentials, or unauthorized target information belongs here.
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE).
+This repository is licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later).
 
 ---
 
