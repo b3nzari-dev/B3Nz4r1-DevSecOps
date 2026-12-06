@@ -24,6 +24,22 @@ Kitty is optional. When available, the launcher starts it using
 
 The existing `hofdst` development shortcut is not modified.
 
+## Runtime dependencies
+
+The installer provisions an application-owned Python environment at
+`~/.local/share/hof-dst/V1.3/.venv`. Runtime dependencies are defined in
+`requirements-runtime.txt`; the current requirement is PyYAML `>=6.0.4,<7`.
+
+Installation requires Python 3.11 or newer, Python venv support, and
+network access to the configured Python package index. Only binary wheels
+are accepted. Offline installation requires a separately prepared compatible
+wheelhouse and is not provided by the standard installer.
+
+The launcher uses the application-owned environment. System Python packages
+and the development environment are not modified. Runtime provisioning is
+performed before installation is declared successful; the installer rollback
+handler restores a previous managed installation if provisioning fails.
+
 ## Uninstall
 
 ```bash

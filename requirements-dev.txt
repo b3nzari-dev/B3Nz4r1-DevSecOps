@@ -2,5 +2,5 @@
 Pillow>=9.1
 pytest>=8,<10
 
-# YAML parsing for HOF DST Container & Kubernetes Security Audit
+# YAML parsing for HOF DST Infrastructure as Code (IaC) Security Analysis
 PyYAML>=6.0.4,<7

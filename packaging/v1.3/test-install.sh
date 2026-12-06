@@ -20,6 +20,14 @@ printf '\n=== INSTALLED FILE CHECKS ===\n'
 test -f "$APP/.hof-dst-install"
 test -s "$APP/cli/assets/hof-dst-logo-58.ans"
 test -f "$APP/tools/repo_hygiene.py"
+test -s "$APP/tools/container_audit.py"
+test -s "$APP/cli/container_audit.sh"
+test -s "$APP/requirements-runtime.txt"
+test -x "$APP/.venv/bin/python"
+"$APP/.venv/bin/python" -c 'import yaml; print("Installed PyYAML:", yaml.__version__)'
+"$APP/.venv/bin/python" "$APP/tools/container_audit.py" --help >/dev/null
+grep -Fq 'Infrastructure as Code (IaC) Security Analysis' "$APP/cli/hof-dst-menu.sh"
+grep -Fq 'hof_dst_container_audit_menu' "$APP/cli/hof-dst-menu.sh"
 test -f "$APP/packaging/v1.3/uninstall.sh"
 bash -n "$APP/cli/hof-dst-menu.sh"
 

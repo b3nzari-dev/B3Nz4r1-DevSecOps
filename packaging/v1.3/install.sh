@@ -15,6 +15,9 @@ for cmd in bash python3 tar sha256sum grep mktemp stat realpath; do
     command -v "$cmd" >/dev/null 2>&1 || DIE "Missing command: $cmd"
 done
 
+python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' ||
+    DIE "Python 3.11 or newer is required."
+
 SOURCE_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
 [[ -f "$SOURCE_ROOT/packaging/v1.3/path_safety.sh" ]] ||
@@ -32,6 +35,9 @@ MENU="$SOURCE_ROOT/cli/hof-dst-menu.sh"
 
 for required_file in \
     tools/safe_fs.py \
+    tools/container_audit.py \
+    cli/container_audit.sh \
+    requirements-runtime.txt \
     cli/lib/input_validation.sh \
     cli/lib/terminal_output.sh \
     cli/lib/sanitize_terminal_output.py; do
@@ -41,6 +47,11 @@ done
 
 grep -Fq 'package_inspector() {' "$MENU" || DIE "HoFPI missing."
 grep -Fq 'data_integrity() {' "$MENU" || DIE "SHA-256 module missing."
+grep -Fq 'Infrastructure as Code (IaC) Security Analysis' "$MENU" ||
+    DIE "IaC menu entry missing."
+grep -Fq 'hof_dst_container_audit_menu' "$MENU" ||
+    DIE "IaC dispatcher missing."
+grep -Fq 'container_audit.sh' "$MENU" || DIE "IaC adapter missing."
 
 COUNT="$(grep -Ec '^[[:space:]]*5\) data_integrity ;;$' "$MENU" || true)"
 [[ "$COUNT" == 1 ]] || DIE "SHA-256 dispatch is not unique."
@@ -228,6 +239,9 @@ for required_file in \
     tools/repo_hygiene.py \
     tools/dependency_inventory.py \
     tools/workflow_audit.py \
+    tools/container_audit.py \
+    cli/container_audit.sh \
+    requirements-runtime.txt \
     cli/lib/input_validation.sh \
     cli/lib/terminal_output.sh \
     cli/lib/sanitize_terminal_output.py \
@@ -247,11 +261,15 @@ cat > "$WORK_DIR/launcher" <<EOF
 # HOF_DST_MANAGED_LAUNCHER_V1_3
 set -Eeuo pipefail
 APP_ROOT=$APP_ROOT_Q
+export PYTHON="\$APP_ROOT/.venv/bin/python"
+export PATH="\$APP_ROOT/.venv/bin:\$PATH"
 MENU="\$APP_ROOT/cli/hof-dst-menu.sh"
 
 if [[ "\${1:-}" == "--self-test" ]]; then
     [[ -f "\$MENU" ]] && bash -n "\$MENU"
     [[ -s "\$APP_ROOT/cli/assets/hof-dst-logo-58.ans" ]]
+    [[ -x "\$APP_ROOT/.venv/bin/python" ]]
+    "\$APP_ROOT/.venv/bin/python" -c 'import yaml; v=tuple(int(x) for x in yaml.__version__.split(".")[:3]); raise SystemExit(0 if (6,0,4) <= v < (7,0,0) else 1)'
     printf 'HOF-DST V1.3 launcher OK\n'
     exit 0
 fi
@@ -312,6 +330,19 @@ fi
 
 mv -- "$STAGE" "$INSTALL_DIR"
 NEW_INSTALLED=1
+
+printf '\n=== PROVISIONING HOF-DST RUNTIME ===\n'
+python3 -m venv --copies "$INSTALL_DIR/.venv" ||
+    DIE "Virtual environment creation failed. Install Python venv support."
+
+"$INSTALL_DIR/.venv/bin/python" -m pip install \
+    --disable-pip-version-check --no-input --only-binary=:all: \
+    -r "$INSTALL_DIR/requirements-runtime.txt" ||
+    DIE "Runtime dependency installation failed. Check network/package-index access."
+
+"$INSTALL_DIR/.venv/bin/python" -c \
+    'import yaml; v=tuple(int(x) for x in yaml.__version__.split(".")[:3]); assert (6,0,4) <= v < (7,0,0); print("PyYAML", yaml.__version__)' ||
+    DIE "PyYAML runtime verification failed."
 
 mv -f -- "$WORK_DIR/launcher" "$LAUNCHER"
 LAUNCHER_INSTALLED=1

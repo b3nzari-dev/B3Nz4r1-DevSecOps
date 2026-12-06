@@ -21,7 +21,7 @@ registries, authenticate to Kubernetes, query a cluster, or change files.
 ## Requirements
 
 - Python 3.10 or newer.
-- PyYAML 6.x for Compose and Kubernetes YAML analysis. Dockerfile,
+- PyYAML >=6.0.4,<7 for Compose and Kubernetes YAML analysis. Dockerfile,
   Containerfile, and Podman Quadlet-only scans can still run without PyYAML;
   YAML files will be reported as not analyzed when the dependency is absent.
 

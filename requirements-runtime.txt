@@ -1,0 +1,3 @@
+# HOF DST V1.3 application runtime dependencies
+# Required for safe YAML parsing in IaC configuration analysis.
+PyYAML>=6.0.4,<7

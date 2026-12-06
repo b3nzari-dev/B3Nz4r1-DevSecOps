@@ -850,7 +850,7 @@ class _Auditor:
 
     def scan_yaml(self, path: Path, text: str) -> None:
         if yaml is None:
-            self.warnings.append(f"{path.relative_to(self.root)}: PyYAML is required to analyze YAML files; install PyYAML>=6.0,<7")
+            self.warnings.append(f"{path.relative_to(self.root)}: PyYAML is required to analyze YAML files; install PyYAML>=6.0.4,<7")
             return
         try:
             loaded = list(yaml.safe_load_all(text))
