@@ -18,6 +18,9 @@ BIN="$HOME/.local/bin"
 
 printf '\n=== INSTALLED FILE CHECKS ===\n'
 test -f "$APP/.hof-dst-install"
+test -s "$APP/RELEASE-INFO.txt"
+grep -Fq "HOF DST V1.3" "$APP/RELEASE-INFO.txt"
+echo "Release metadata: verified"
 test -s "$APP/cli/assets/hof-dst-logo-58.ans"
 test -f "$APP/tools/repo_hygiene.py"
 test -s "$APP/tools/container_audit.py"
