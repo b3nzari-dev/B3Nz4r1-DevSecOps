@@ -73,3 +73,7 @@ This repository is licensed under the [GNU General Public License v3.0 or later]
 ---
 
 **Status:** Documentation foundation established; content is expanded and reviewed incrementally.
+
+## HOF DST V1.3 — Interface Preview
+
+![HOF DST V1.3 Main Interface](docs/screenshots/hof-dst-main-menu.png)
