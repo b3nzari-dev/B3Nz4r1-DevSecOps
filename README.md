@@ -8,12 +8,19 @@ DevSecOps practices, and responsible security research.
 ## HOF Product
 
 **HOF Developer Security Toolkit (DST)** is a developer security product
-within the Hash Over Flow ecosystem. Its open-source toolkit provides
-local repository hygiene checks, Python and Node.js dependency inventory,
-and automated testing and CI validation.
-The toolkit is under active local development and validation.
+within the Hash Over Flow ecosystem. Its open-source toolkit provides six
+terminal-first tools: package inspection, repository hygiene, dependency
+inventory, workflow security auditing, SHA-256 data integrity checks, and
+Docker/Podman/Kubernetes Infrastructure as Code analysis.
 
-The complete toolkit requires Python 3.11 or newer.
+HOF DST V1.3.0 is the final official release. Its documented capabilities,
+validation evidence and known limitations are described in
+`HOF-DST-Complete-Project-Documentation.md`.
+
+The toolkit requires Bash and Python 3.11 or newer.
+Bash runs the terminal interface, launcher and installation scripts;
+Python powers the analysis modules. PyYAML is required for YAML-based
+Infrastructure as Code analysis.
 
 ## Dedication
 
@@ -68,12 +75,19 @@ credentials, or unauthorized target information belongs here.
 
 ## License
 
-This repository is licensed under the [GNU General Public License v3.0 or later](LICENSE) (GPL-3.0-or-later).
+The broader repository is licensed under the [MIT License](LICENSE), unless a separate license notice applies. HOF DST-specific source code, tests, installer, packaging and documentation are licensed under GNU GPL-3.0-or-later; see [HOF-DST-LICENSE.md](HOF-DST-LICENSE.md) and `LICENSES/GPL-3.0-or-later.txt`.
 
 ---
 
-**Status:** Documentation foundation established; content is expanded and reviewed incrementally.
+**HOF DST status:** V1.3.0 is the final official release. The project documentation records its verified capabilities, validation evidence and known limitations.
 
 ## HOF DST V1.3 — Interface Preview
 
 ![HOF DST V1.3 Main Interface](docs/screenshots/hof-dst-main-menu.png)
+
+
+### HOF DST V1.3.0 — Official Main Menu
+
+![HOF DST V1.3.0 Main Menu](docs/screenshots/hof-dst-v1.3-main-menu.webp)
+
+*Official V1.3.0 terminal interface.*

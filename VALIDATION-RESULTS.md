@@ -57,3 +57,28 @@ No complete SBOM or vulnerability scan is produced by this tool.
 - No Git commit or push performed at the time of this record.
 - No release archive rebuilt.
 - Final release readiness remains subject to review.
+
+
+---
+
+## Final Release Addendum — 2026-12-06
+
+This addendum supplements the historical December 5 validation record.
+
+| Check | Recorded result |
+|---|---|
+| Release commit | `0903606b538d8fb9aad6e19e65135c6802711323` |
+| Remote tag | `v1.3.0` points to the release commit |
+| Release archive | `HOF-DST-v1.3-linux-x86_64.tar.gz`, approximately 2.7 MB |
+| SHA-256 verification | PASS — archive checksum returned `OK` |
+| CI | Successful on Python 3.11, 3.12 and 3.13 |
+| GitHub release | V1.3.0 published with archive and checksum assets |
+
+Release: https://github.com/b3nzari-dev/B3Nz4R1-DevSecOps/releases/tag/v1.3.0
+
+CI: https://github.com/b3nzari-dev/B3Nz4R1-DevSecOps/actions/runs/47745854843
+
+These are recorded results from supplied terminal output and release/CI
+evidence, not checks independently rerun during this documentation update.
+V1.3.0 is the final official release. Published release assets were not
+rebuilt or modified during this documentation update.

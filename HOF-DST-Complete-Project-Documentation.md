@@ -8,9 +8,9 @@
 **Documentation date:** 6 December 2026  
 **Release line:** V1.3  
 **Recorded development branch:** `v1.3-development`  
-**Recorded release-builder commit:** `8c62a7fa2402e8b8200acb172e5dca9d0724b47e`  
+**Final V1.3.0 release commit:** `0903606b538d8fb9aad6e19e65135c6802711323`
 **Copyright:** Copyright (c) 2026 B3Nz4R1-DevSecOps  
-**License:** GNU GPL-3.0-or-later
+**HOF DST license:** GNU GPL-3.0-or-later (see `HOF-DST-LICENSE.md`). **Repository license:** MIT, except where a separate license notice applies.
 
 > HOF DST is built around a simple engineering principle: make useful defensive security checks accessible, understandable, repeatable and safe to run. The toolkit is intended to help developers and operators inspect the software and configuration they control—not to replace professional security review or claim that a clean scan proves a system secure.
 
@@ -31,7 +31,7 @@ The following evidence labels are used throughout:
 - **Design/intent:** an approved product decision, user-interface statement or project direction.
 - **Boundary:** an explicit limitation that must remain visible so users do not infer capabilities that are not implemented.
 
-The working Kali repository itself was not mounted in this documentation environment. Accordingly, details that are not visible in the supplied source or records are described conservatively. In particular, the Dependency Inventory source explicitly says that it does not produce a complete SBOM. If a separate SBOM exporter exists outside the reviewed files, its format, schema, fields and tests should be added in a later evidence-backed revision rather than assumed here.
+The final documentation review incorporates the recorded source excerpts, project records, terminal outputs and release evidence supplied during project closure. Historical test results remain identified as recorded verification rather than tests freshly executed during documentation preparation. The Dependency Inventory does not produce a complete SBOM; no additional SBOM capability is claimed.
 
 ## Contents
 
@@ -158,6 +158,10 @@ The menu:
 - Enables true-colour formatting only for a suitable interactive terminal and respects `NO_COLOR` and `TERM=dumb`.
 - Uses `tput cols` with an 80-column fallback for centering.
 - Provides an explicit close screen identifying Hash Over Flow and B3Nz4R1-DevSecOps.
+
+![HOF DST V1.3 — Official Main Menu](docs/screenshots/hof-dst-v1.3-main-menu.webp)
+
+*Figure 2. Official HOF DST V1.3 main menu, showing the six primary tools and the Help, GitHub and Exit options.*
 
 ## 3.3 Help and GitHub integration
 
@@ -624,11 +628,12 @@ The repository, dependency, workflow and IaC analysis tools are intended to insp
 
 ## 11.1 Runtime requirements
 
-The Help and Information screen requires Python 3.11 or newer. The recorded release metadata specifies:
+HOF DST uses Bash for its terminal interface, launcher and installation scripts, and Python 3.11 or newer for its analysis modules. The recorded release metadata specifies:
 
 - Target: Linux x86_64.
+- Bash, for the terminal interface and shell scripts.
 - Python 3.11 or newer.
-- PyYAML `>=6.0.4,<7` for the packaged runtime.
+- PyYAML `>=6.0.4,<7` for the packaged runtime and YAML-based Infrastructure as Code analysis.
 
 The dependency inventory uses Python standard-library parsing. PyYAML is needed by YAML-based container/Compose/Kubernetes analysis. The packaged V1.3 runtime is isolated inside the application directory.
 
@@ -816,7 +821,7 @@ These statements express the project's intended protection and attribution. They
 
 ## 14.4 License
 
-The project records the license as **GNU GPL-3.0-or-later**. The dedication does not replace, narrow or add conditions to the license. Users and redistributors should read the repository's `LICENSE` file for the complete legal text.
+HOF DST-specific source code, tests, installer, packaging and documentation are licensed under **GNU GPL-3.0-or-later**, as stated in `HOF-DST-LICENSE.md`; the complete license text is `LICENSES/GPL-3.0-or-later.txt`. The broader repository remains under its root **MIT License**, unless a separate license notice states otherwise. The root `LICENSE` therefore must not be described as the HOF DST GPL text. The dedication does not replace, narrow or add conditions to either license.
 
 ---
 
@@ -860,25 +865,29 @@ The project records the license as **GNU GPL-3.0-or-later**. The dedication does
 
 ---
 
-# 16. Roadmap and long-term vision
+# 16. Project closure and final release
 
-HOF DST's long-term value comes from reliable, composable checks with clear evidence and safe operation. The vision should grow without weakening the principle that every advertised feature must be implemented, documented and tested.
+HOF DST V1.3.0 is the project's final official release. No subsequent
+official release is planned.
 
-Potential development directions include:
+The V1.3.0 release was published under the remote Git tag `v1.3.0`,
+pointing to commit `0903606b538d8fb9aad6e19e65135c6802711323`.
+The release archive targets Linux x86_64 and includes release metadata,
+a file manifest and a SHA-256 checksum sidecar.
 
-- **SBOM export and interoperability:** if/when an exporter is implemented, add an explicit CycloneDX and/or SPDX generation path, versioned schemas, package identifiers, supplier/purl data where available, validation tests and documented provenance. The current dependency inventory should remain honest about its present limits.
-- **Dependency supply-chain enrichment:** optional vulnerability-feed integration, license policy review, provenance/signature checks and transitive resolution, kept separate from the local/offline inventory mode.
-- **Broader package ecosystems:** additional manifests and lockfile formats with fixtures, parser boundaries and tests.
-- **Repository hygiene expansion:** carefully scoped Git-history scanning and additional secret formats, with safe redaction and archive/binary policy explicitly defined.
-- **Workflow audit depth:** richer workflow semantic parsing, reusable workflow relationships, event-context analysis and explainable rule configuration.
-- **Data integrity workflows:** optional directory-tree manifests, release verification profiles and trusted-signature support in addition to raw SHA-256 checksums.
-- **Infrastructure analysis:** broader IaC ecosystems, policy profiles and optional CI integration while preserving read-only defaults.
-- **Reporting:** consistent JSON schemas, stable rule identifiers, report provenance and evidence retention across tools.
-- **Cross-platform verification:** automated Linux/macOS tests for the interactive shell and package command adapters; the existing installer remains Linux x86_64-only until other platforms are implemented and validated.
+The final release evidence recorded for project closure includes:
 
-These are roadmap directions, not claims that the capabilities are already in V1.3.
+- Published GitHub release: `HOF DST V1.3.0 — Developer Security Toolkit`.
+- Remote tag `v1.3.0` verified against the release commit.
+- Release archive checksum verification returned `OK`.
+- CI repository-quality workflow completed successfully on Python 3.11,
+  3.12 and 3.13.
+- Existing project validation records include the Python, IaC and installer
+  test results described in Section 12 and `VALIDATION-RESULTS.md`.
 
----
+These records describe the final V1.3.0 delivery. They do not imply that
+every possible environment, configuration or security condition has been
+tested. The documented tool boundaries and limitations remain applicable.
 
 # 17. Operator quick reference
 
@@ -974,7 +983,7 @@ The workflow auditor checks permission breadth, the `pull_request_target` event,
 
 ## 18.4 Final project statement
 
-HOF DST V1.3 brings six developer-security capabilities into one terminal-first toolkit and reinforces them with shared input, filesystem and terminal-output controls. Its release process uses an isolated runtime, guarded install/uninstall behavior, a reproducible builder, release metadata, an internal manifest and SHA-256 verification. Its engineering record includes unit/regression tests, installer tests, an IaC integration fixture and a focused rollback fault-injection harness.
+HOF DST V1.3.0 is the final official release and brings six developer-security capabilities into one terminal-first toolkit and reinforces them with shared input, filesystem and terminal-output controls. Its release process uses an isolated runtime, guarded install/uninstall behavior, a reproducible builder, release metadata, an internal manifest and SHA-256 verification. Its engineering record includes unit/regression tests, installer tests, an IaC integration fixture and a focused rollback fault-injection harness.
 
 The project should be presented confidently for what has been built and evidenced, while being equally clear about the boundaries of its heuristics, parsers, supported manifests and runtime coverage. The ambition is large; the claims remain precise.
 
@@ -982,4 +991,4 @@ The project should be presented confidently for what has been built and evidence
 
 **Copyright (c) 2026 B3Nz4R1-DevSecOps**  
 **HOF DST — Hash Over Flow Developer Security Toolkit**  
-**GNU GPL-3.0-or-later**
+**HOF DST license: GNU GPL-3.0-or-later | Broader repository license: MIT, unless separately licensed**
