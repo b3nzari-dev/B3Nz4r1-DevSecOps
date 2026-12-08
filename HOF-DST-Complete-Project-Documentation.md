@@ -14,7 +14,7 @@
 
 > HOF DST is built around a simple engineering principle: make useful defensive security checks accessible, understandable, repeatable and safe to run. The toolkit is intended to help developers and operators inspect the software and configuration they control—not to replace professional security review or claim that a clean scan proves a system secure.
 
-![HOF DST V1.3 main terminal interface](HOF-DST-Documentation-assets/hof-dst-main-menu.png)
+![HOF DST V1.3 main terminal interface](docs/screenshots/hof-dst-v1.3-main-menu.webp)
 
 *Figure 1. The HOF DST V1.3 main terminal interface. The menu names below reproduce the supplied application menu.*
 
