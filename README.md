@@ -81,11 +81,6 @@ The broader repository is licensed under the [MIT License](LICENSE), unless a se
 
 **HOF DST status:** V1.3.0 is the final official release. The project documentation records its verified capabilities, validation evidence and known limitations.
 
-## HOF DST V1.3 — Interface Preview
-
-![HOF DST V1.3 Main Interface](docs/screenshots/hof-dst-main-menu.png)
-
-
 ### HOF DST V1.3.0 — Official Main Menu
 
 ![HOF DST V1.3.0 Main Menu](docs/screenshots/hof-dst-v1.3-main-menu.webp)
